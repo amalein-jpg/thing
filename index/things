@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Ёлка-адвент</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: radial-gradient(circle at 50% 20%, #1a2a4a 0%, #0b1023 60%, #05070f 100%);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #fff;
+    overflow-x: hidden;
+  }
+
+  h1 {
+    margin: 20px 0 5px;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    text-shadow: 0 0 15px rgba(255, 215, 0, .5);
+  }
+
+  #progress {
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+    color: #ffd76e;
+  }
+
+  /* ---------- Ёлка ---------- */
+  .scene { position: relative; width: min(92vw, 520px); }
+
+  .tree {
+    width: 100%;
+    display: block;
+    filter: drop-shadow(0 10px 25px rgba(0, 0, 0, .6));
+  }
+
+  /* Шарик на ёлке */
+  .ball {
+    position: absolute;
+    width: 11.5%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    border: 3px solid rgba(255, 255, 255, .85);
+    box-shadow: inset -4px -6px 10px rgba(0, 0, 0, .35),
+                0 4px 10px rgba(0, 0, 0, .45);
+    transition: transform .2s, box-shadow .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    user-select: none;
+  }
+  .ball::before { /* петелька */
+    content: '';
+    position: absolute;
+    top: -12%;
+    left: 50%;
+    width: 14%;
+    height: 14%;
+    transform: translateX(-50%);
+    background: #d9a441;
+    border-radius: 50%;
+  }
+  .ball:hover { transform: translate(-50%, -55%) scale(1.12); }
+  .ball.open {
+    opacity: .55;
+    cursor: default;
+    border-color: rgba(255, 255, 255, .4);
+  }
+  .ball.open:hover { transform: translate(-50%, -50%); }
+  .ball.open::after {
+    content: '✓';
+    font-size: clamp(.9rem, 2.5vw, 1.3rem);
+    color: #fff;
+    text-shadow: 0 0 5px rgba(0, 0, 0, .8);
+  }
+
+  /* Мигающая гирлянда на макушке — звезда */
+  @keyframes glow {
+    0%, 100% { filter: drop-shadow(0 0 4px gold); }
+    50%      { filter: drop-shadow(0 0 18px gold); }
+  }
+  .star { animation: glow 2s infinite; }
+
+  /* ---------- Модальное окно ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .65);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+  .overlay.show { display: flex; }
+
+  .modal {
+    background: linear-gradient(160deg, #2b1a3d, #1a1030);
+    border: 2px solid #ffd76e;
+    border-radius: 20px;
+    padding: 30px 28px;
+    max-width: 400px;
+    width: 88vw;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(255, 215, 110, .35);
+    animation: pop .3s ease;
+  }
+  @keyframes pop {
+    from { transform: scale(.7); opacity: 0; }
+    to   { transform: scale(1);  opacity: 1; }
+  }
+  .modal .num {
+    font-size: 2.2rem;
+    color: #ffd76e;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  .modal .task {
+    font-size: 1.15rem;
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+  .modal button {
+    background: #ffd76e;
+    color: #1a1030;
+    border: none;
+    border-radius: 30px;
+    padding: 12px 34px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .modal button:hover { background: #ffe194; }
+
+  #reset {
+    margin: 18px 0 30px;
+    background: none;
+    border: 1px solid rgba(255,255,255,.35);
+    color: rgba(255,255,255,.7);
+    border-radius: 20px;
+    padding: 8px 20px;
+    cursor: pointer;
+    font-size: .9rem;
+  }
+  #reset:hover { color: #fff; border-color: #fff; }
+</style>
+</head>
+<body>
+
+<h1>🎄 Ёлка-адвент</h1>
+<div id="progress"></div>
+
+<div class="scene">
+  <!-- Ёлка как SVG: 3 яруса + ствол + звезда -->
+  <svg class="tree" viewBox="0 0 520 640">
+    <!-- ствол -->
+    <rect x="238" y="560" width="44" height="70" rx="8" fill="#6b4226"/>
+    <!-- нижний ярус -->
+    <path d="M260 400 L110 580 L410 580 Z" fill="#1c6b3c"/>
+    <path d="M260 400 L110 580 L410 580 Z" fill="url(#needles)" opacity=".35"/>
+    <!-- средний ярус -->
+    <path d="M260 270 L135 430 L385 430 Z" fill="#227a45"/>
+    <!-- верхний ярус -->
+    <path d="M260 150 L170 290 L350 290 Z" fill="#2a8a4f"/>
+    <!-- звезда -->
+    <path class="star" d="M260 90 L272 130 L314 130 L281 155 L293 196 L260 171 L227 196 L239 155 L206 130 L248 130 Z"
+          fill="gold" stroke="#e0a800" stroke-width="3"/>
+    <!-- текстура хвои -->
+    <defs>
+      <pattern id="needles" width="14" height="14" patternUnits="userSpaceOnUse">
+        <path d="M0 12 L7 2 L14 12" stroke="#0d4d27" stroke-width="2" fill="none"/>
+      </pattern>
+    </defs>
+  </svg>
+
+  <!-- Шарики: координаты в % от сцены подобраны по веткам -->
+  <!-- Верхний ярус -->
+  <div class="ball" data-day="1"  style="left: 34%; top: 27.5%; background:#e74c3c;"></div>
+  <div class="ball" data-day="2"  style="left: 66%; top: 27.5%; background:#3498db;"></div>
+  <div class="ball" data-day="3"  style="left: 50%; top: 33.5%; background:#f1c40f;"></div>
+  <!-- Средний ярус -->
+  <div class="ball" data-day="4"  style="left: 29%; top: 46%; background:#9b59b6;"></div>
+  <div class="ball" data-day="5"  style="left: 71%; top: 46%; background:#e67e22;"></div>
+  <div class="ball" data-day="6"  style="left: 50%; top: 52%; background:#1abc9c;"></div>
+  <div class="ball" data-day="7"  style="left: 38%; top: 58%; background:#ff6b9d;"></div>
+  <div class="ball" data-day="8"  style="left: 62%; top: 58%; background:#5dade2;"></div>
+  <!-- Нижний ярус -->
+  <div class="ball" data-day="9"  style="left: 24%; top: 70%; background:#f5b041;"></div>
+  <div class="ball" data-day="10" style="left: 76%; top: 70%; background:#48c9b0;"></div>
+  <div class="ball" data-day="11" style="left: 37%; top: 76%; background:#af7ac5;"></div>
+  <div class="ball" data-day="12" style="left: 63%; top: 76%; background:#ec7063;"></div>
+  <div class="ball" data-day="13" style="left: 50%; top: 81%; background:#f7dc6f;"></div>
+</div>
+
+<button id="reset">Сбросить прогресс</button>
+
+<!-- Модальное окно с заданием -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="num" id="m-num"></div>
+    <div class="task" id="m-task"></div>
+    <button id="m-done">Готово! 🎁</button>
+  </div>
+</div>
+
+<script>
+  // ---------- Задания (редактируйте под себя) ----------
+  const TASKS = {
+    1:  "Напиши другу, с которым давно не общался, тёплое сообщение.",
+    2:  "Устрой вечер без телефона: книга, чай и плед.",
+    3:  "Сделай комплимент трём людям сегодня.",
+    4:  "Приготовь что-нибудь новое по рецепту, который давно откладывал.",
+    5:  "Прогуляйся 30 минут без наушников — просто слушай город.",
+    6:  "Разбери одну полку или ящик, до которых не доходили руки.",
+    7:  "Посмотри любимый фильм детства.",
+    8:  "Напиши список из 10 вещей, за которые благодарен этому году.",
+    9:  "Сделай маленький подарок или открытку своими руками.",
+    10: "Учись чему-то 20 минут — чему угодно, лишь бы с удовольствием.",
+    11: "Позвони близкому человеку просто так.",
+    12: "Устрой фотопрогулку: снимай всё, что кажется красивым.",
+    13: "Запланируй один день в новом году, который проведёшь только для себя. 🎉"
+  };
+
+  const balls    = document.querySelectorAll('.ball');
+  const overlay  = document.getElementById('overlay');
+  const mNum     = document.getElementById('m-num');
+  const mTask    = document.getElementById('m-task');
+  const mDone    = document.getElementById('m-done');
+  const progress = document.getElementById('progress');
+  const resetBtn = document.getElementById('reset');
+
+  let currentDay = null;
+  const OPENED = 'advent-tree-opened';
+
+  const getOpened = () => new Set(JSON.parse(localStorage.getItem(OPENED) || '[]'));
+
+  function saveOpened(set) {
+    localStorage.setItem(OPENED, JSON.stringify([...set]));
+  }
+
+  function renderProgress() {
+    const n = getOpened().size;
+    progress.textContent = `Открыто заданий: ${n} из ${Object.keys(TASKS).length}`;
+  }
+
+  function renderBalls() {
+    const opened = getOpened();
+    balls.forEach(b => b.classList.toggle('open', opened.has(+b.dataset.day)));
+  }
+
+  balls.forEach(ball => {
+    ball.addEventListener('click', () => {
+      const day = +ball.dataset.day;
+      currentDay = day;
+      mNum.textContent  = `День ${day}`;
+      mTask.textContent = TASKS[day] || 'Задание появится скоро!';
+      overlay.classList.add('show');
+    });
+  });
+
+  mDone.addEventListener('click', () => {
+    const opened = getOpened();
+    opened.add(currentDay);
+    saveOpened(opened);
+    overlay.classList.remove('show');
+    renderBalls();
+    renderProgress();
+  });
+
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+
+  resetBtn.addEventListener('click', () => {
+    if (confirm('Сбросить весь прогресс адвента?')) {
+      localStorage.removeItem(OPENED);
+      renderBalls();
+      renderProgress();
+    }
+  });
+
+  renderBalls();
+  renderProgress();
+</script>
+</body>
+</html>
